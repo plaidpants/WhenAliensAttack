@@ -1,11 +1,23 @@
 ﻿using UnityEngine;
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR;
 
 public class SlideShow : MonoBehaviour {
 
     public float startNewLevelDelayTime;
     private float startNewLevelTime = 0;
+    private readonly List<XRInputSubsystem> xrInputSubsystems = new List<XRInputSubsystem>();
+
+    private void RecenterXR()
+    {
+        xrInputSubsystems.Clear();
+        SubsystemManager.GetSubsystems(xrInputSubsystems);
+        foreach (XRInputSubsystem subsystem in xrInputSubsystems)
+        {
+            subsystem.TryRecenter();
+        }
+    }
     
     void Start ()
     {
@@ -28,7 +40,7 @@ public class SlideShow : MonoBehaviour {
 
         if (Input.GetKeyDown(KeyCode.F12))
         {
-            UnityEngine.XR.InputTracking.Recenter();
+            RecenterXR();
         }
 
         if (Input.GetKeyDown(KeyCode.F1) || Input.GetButtonDown("Fire1") || Input.GetButtonDown("Submit"))

@@ -134,7 +134,6 @@ GameObject:
   - component: {fileID: 748880940}
   - component: {fileID: 748880939}
   - component: {fileID: 748880944}
-  - component: {fileID: 748880945}
   - component: {fileID: 748880946}
   m_Layer: 0
   m_Name: Main Camera
@@ -229,19 +228,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   startNewLevelDelayTime: 30
---- !u!114 &748880945
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 748880938}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2afcf575f4a68de4db434c7b7233c451, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  shortPressHandler: 0
 --- !u!114 &748880946
 MonoBehaviour:
   m_ObjectHideFlags: 0

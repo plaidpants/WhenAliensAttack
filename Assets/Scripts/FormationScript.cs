@@ -238,14 +238,16 @@ public class FormationScript : MonoBehaviour {
 
         // gather the formation meshes together and make a single mesh to draw
         MeshFilter[] meshFilters1 = GetComponentsInChildren<MeshFilter>(); // this only returns the active meshes
-        CombineInstance[] combine1 = new CombineInstance[meshFilters1.Length];
-        int i = 1; // skip first mesh as it is our own
+        System.Collections.Generic.List<CombineInstance> combine1 = new System.Collections.Generic.List<CombineInstance>(meshFilters1.Length);
 
-        while (i < meshFilters1.Length)
+        for (int i = 1; i < meshFilters1.Length; i++) // skip first mesh as it is our own
         {
-           combine1[i].mesh = meshFilters1[i].sharedMesh;
-           combine1[i].transform = meshFilters1[i].transform.localToWorldMatrix;
-           i++;
+            if (meshFilters1[i].sharedMesh == null) continue;
+            combine1.Add(new CombineInstance
+            {
+                mesh = meshFilters1[i].sharedMesh,
+                transform = meshFilters1[i].transform.localToWorldMatrix
+            });
         }
 
         // clear the current one if needed
@@ -258,7 +260,7 @@ public class FormationScript : MonoBehaviour {
             alienFormationMesh1 = new Mesh();
         }
 
-        alienFormationMesh1.CombineMeshes(combine1);
+        alienFormationMesh1.CombineMeshes(combine1.ToArray());
 
         //restore position
         transform.position = position;
@@ -287,15 +289,16 @@ public class FormationScript : MonoBehaviour {
 
         // gather the formation meshes together and make a single mesh to draw
         MeshFilter[] meshFilters2 = GetComponentsInChildren<MeshFilter>(); // this only returns the active meshes
-        CombineInstance[] combine2 = new CombineInstance[meshFilters2.Length];
-        int i = 1; // skip first mesh as it is our own
+        System.Collections.Generic.List<CombineInstance> combine2 = new System.Collections.Generic.List<CombineInstance>(meshFilters2.Length);
 
-        while (i < meshFilters2.Length)
+        for (int i = 1; i < meshFilters2.Length; i++) // skip first mesh as it is our own
         {
-            combine2[i].mesh = meshFilters2[i].sharedMesh;
-            combine2[i].transform = meshFilters2[i].transform.localToWorldMatrix;
-
-            i++;
+            if (meshFilters2[i].sharedMesh == null) continue;
+            combine2.Add(new CombineInstance
+            {
+                mesh = meshFilters2[i].sharedMesh,
+                transform = meshFilters2[i].transform.localToWorldMatrix
+            });
         }
 
         // clear the current one if needed
@@ -308,7 +311,7 @@ public class FormationScript : MonoBehaviour {
             alienFormationMesh2 = new Mesh();
         }
 
-        alienFormationMesh2.CombineMeshes(combine2);
+        alienFormationMesh2.CombineMeshes(combine2.ToArray());
 
         //restore position
         transform.position = position;

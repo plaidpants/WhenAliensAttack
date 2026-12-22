@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 using System.Collections;
-using UnityEngine.VR;
 
 public class UFOControllerCircle : MonoBehaviour {
     public GameObject explosionPrefab;

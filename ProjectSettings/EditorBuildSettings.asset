@@ -7,31 +7,51 @@ EditorBuildSettings:
   m_Scenes:
   - enabled: 1
     path: Assets/Scenes/title.unity
+    guid: 47a340f7b1ec06145b549cb23d12a9bf
   - enabled: 1
     path: Assets/Scenes/Lose.unity
+    guid: a649a91ae4e111042957a233d76e2616
   - enabled: 1
     path: Assets/Scenes/playfield.unity
+    guid: a3339ccca4f65334e992258fab390b2f
   - enabled: 1
     path: Assets/Scenes/playfield space.unity
+    guid: 68416458ebbd821468f4da7ccec2deac
   - enabled: 1
     path: Assets/Scenes/playfield moon.unity
+    guid: 3bf515b40c253bd4a9a41ae4782a5f8b
   - enabled: 1
     path: Assets/Scenes/playfield circle space.unity
+    guid: e719c8925dff76644ad0ea2243723ab2
   - enabled: 1
     path: Assets/Scenes/desertWorld.unity
+    guid: ddb8b7e039fb5564da7607f1d5cd0e41
   - enabled: 1
     path: Assets/Scenes/BlueWorld.unity
+    guid: 72e54117b7068894cb68065615839188
   - enabled: 1
     path: Assets/Scenes/PurpleWorld.unity
+    guid: d84a48ffe2f033e4ea7f4a9f5cae23e4
   - enabled: 0
     path: Assets/Scenes/Rings, 2 suns in sky.unity
+    guid: 58969db5a7780a546be1084680e4a92f
   - enabled: 0
     path: Assets/Scenes/Purple Titan in sky.unity
+    guid: f57157cc83cdfd444b696f2a9faee611
   - enabled: 0
     path: Assets/Scenes/Purple cloudy moon, spiral galaxy.unity
+    guid: ca2bcd389f2714d45bcceba796dc971e
   - enabled: 0
     path: Assets/Scenes/Moons and Planet in sky.unity
+    guid: 0eeeb8426a0398a49ae394d8d0bacfe3
   - enabled: 0
     path: Assets/Scenes/Huge hurricane 100 km above.unity
+    guid: 7b6ff98b53919ec4e8e0cec2185ca458
   - enabled: 0
     path: Assets/Scenes/Blue Terra, Nebula in sky.unity
+    guid: 6a8c2ba7e42f92b4aaaec622f1096e6e
+  m_configObjects:
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 1bc445bc28df395459469652f79a6335,
+      type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: e9057f87a4bab624b9759bcb592038d3,
+      type: 2}

@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
-using System.Collections;
+using System.Collections.Generic;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR;
 
 public class CameraScript : MonoBehaviour
 {
@@ -8,24 +9,33 @@ public class CameraScript : MonoBehaviour
 
     public float sensitivity;
     public int screenshot = 0;
+    private readonly List<XRInputSubsystem> xrInputSubsystems = new List<XRInputSubsystem>();
+
+    void Awake()
+    {
+        Time.timeScale = 1f;
+    }
+
+    private void RecenterXR()
+    {
+        xrInputSubsystems.Clear();
+        SubsystemManager.GetSubsystems(xrInputSubsystems);
+        foreach (XRInputSubsystem subsystem in xrInputSubsystems)
+        {
+            subsystem.TryRecenter();
+        }
+    }
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.P) || Input.GetButtonDown("Jump"))
+        if (SceneManager.GetActiveScene().buildIndex > 1 && (Input.GetKeyDown(KeyCode.P) || Input.GetButtonDown("Jump")))
         {
-            if (Time.timeScale == 0)
-            {
-                Time.timeScale = 1;
-            }
-            else
-            {
-                Time.timeScale = 0;
-            }
+            Time.timeScale = Time.timeScale == 0f ? 1f : 0f;
         }
 
         if (Input.GetKeyDown(KeyCode.F12) || Input.GetButtonDown("Fire3"))
         {
-            UnityEngine.XR.InputTracking.Recenter();
+            RecenterXR();
         }
 
         if (Input.GetKeyDown(KeyCode.F1))
@@ -49,7 +59,7 @@ public class CameraScript : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.F4))
         {
-            ScreenCapture.CaptureScreenshot("Screenshot"+screenshot+ Application.loadedLevelName+".png", 2);
+            ScreenCapture.CaptureScreenshot("Screenshot" + screenshot + SceneManager.GetActiveScene().name + ".png", 2);
             screenshot++;
         }
 

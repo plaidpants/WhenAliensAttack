@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
-using UnityEngine.VR;
+using UnityEngine.XR;
 
 public class PlayerCircleScript : MonoBehaviour {
     public float speed;
@@ -43,7 +43,12 @@ public class PlayerCircleScript : MonoBehaviour {
         PlayerTracker.SetTrackingObject(gameObject);
 
         // start position where we are currently looking
-        Quaternion quaternion = UnityEngine.XR.InputTracking.GetLocalRotation(UnityEngine.XR.XRNode.CenterEye);
+        Quaternion quaternion = Quaternion.identity;
+        InputDevice centerEye = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
+        if (centerEye.isValid)
+        {
+            centerEye.TryGetFeatureValue(CommonUsages.centerEyeRotation, out quaternion);
+        }
 
         Vector3 euler = quaternion.eulerAngles;
 

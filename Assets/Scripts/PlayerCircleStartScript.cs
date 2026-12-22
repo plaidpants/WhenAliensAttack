@@ -7,6 +7,12 @@ public class PlayerCircleStartScript : MonoBehaviour {
     float DiedTime;
     public GameObject playerPrefab;
 
+    void Awake()
+    {
+        PlayerCircleScript.count = 0;
+        LaserScript.count = 0;
+    }
+
     // Use this for initialization
     void Start()
     {

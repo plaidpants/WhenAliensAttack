@@ -3,6 +3,9 @@
 # =============== #
 Temp/
 Library/
+Logs/
+UserSettings/
+MemoryCaptures/
 Obj/
 obj/
 Debug/
