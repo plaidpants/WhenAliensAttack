@@ -19,23 +19,30 @@ public class SlideShow : MonoBehaviour {
         }
     }
     
-    void Start ()
+    void Start()
     {
         startNewLevelTime = Time.time;
     }
-	
-	void FixedUpdate()
+
+    void LoadNextScene()
     {
-        if (Time.fixedTime > startNewLevelTime + startNewLevelDelayTime)
+        int nextIndex = SceneManager.GetActiveScene().buildIndex + 1;
+        if (nextIndex < SceneManager.sceneCountInBuildSettings)
         {
-            if (SceneManager.GetActiveScene().buildIndex < SceneManager.sceneCountInBuildSettings - 1)
-            {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
-            }
-            else
-            {
-                SceneManager.LoadScene(0);
-            }
+            SceneManager.LoadScene(nextIndex);
+        }
+        else
+        {
+            SceneManager.LoadScene(0);
+        }
+    }
+
+    void Update()
+    {
+        if (Time.time > startNewLevelTime + startNewLevelDelayTime)
+        {
+            LoadNextScene();
+            return;
         }
 
         if (Input.GetKeyDown(KeyCode.F12))
@@ -45,14 +52,7 @@ public class SlideShow : MonoBehaviour {
 
         if (Input.GetKeyDown(KeyCode.F1) || Input.GetButtonDown("Fire1") || Input.GetButtonDown("Submit"))
         {
-            if (SceneManager.GetActiveScene().buildIndex < SceneManager.sceneCountInBuildSettings - 1)
-            {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
-            }
-            else
-            {
-                SceneManager.LoadScene(0);
-            }
+            LoadNextScene();
         }
     }
 }

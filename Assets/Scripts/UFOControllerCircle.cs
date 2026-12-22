@@ -11,48 +11,50 @@ public class UFOControllerCircle : MonoBehaviour {
     public float radius;
     public Vector3 center;
     public float MaxLoopDegrees;
+    private Rigidbody rb;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
 
     void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.tag != "Untagged")
+        if (!collider.gameObject.CompareTag("Untagged"))
         {
             AudioSource.PlayClipAtPoint(deathSound, transform.position);
             Destroy(collider.gameObject);
             Destroy(gameObject);
-            GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
     }
 
-    // Use this for initialization
     void Start()
     {
         count++;
 
         // start it spinning
-        GetComponent<Rigidbody>().angularVelocity = Vector3.down * rotationSpeed;
+        rb.angularVelocity = Vector3.down * rotationSpeed;
 
         // start position 
         positionAngle = 0;
 
-        // the X & Y position for this angle are calculated using Sin & Cos
         float x = Mathf.Sin(positionAngle) * radius;
-        float y = Mathf.Cos(positionAngle) * radius;
-        Vector3 pos = new Vector3(x, 0, y) + center;
-        Quaternion rot = Quaternion.FromToRotation(Vector3.forward, center - pos);
+        float z = Mathf.Cos(positionAngle) * radius;
+        Vector3 pos = new Vector3(x, 0, z) + center;
 
-        GetComponent<Rigidbody>().MovePosition(pos);
+        rb.MovePosition(pos);
     }
 
     void FixedUpdate()
     {
-        positionAngle = positionAngle + speed * Time.fixedDeltaTime;
+        positionAngle += speed * Time.fixedDeltaTime;
 
-        // the X &amp; Y position for this angle are calculated using Sin &amp; Cos
         float x = Mathf.Sin(positionAngle) * radius;
-        float y = Mathf.Cos(positionAngle) * radius;
-        Vector3 pos = new Vector3(x, 0, y) + center;
+        float z = Mathf.Cos(positionAngle) * radius;
+        Vector3 pos = new Vector3(x, 0, z) + center;
 
-        GetComponent<Rigidbody>().MovePosition(pos);
+        rb.MovePosition(pos);
 
         if (positionAngle > Mathf.Deg2Rad * MaxLoopDegrees)
         {
@@ -62,6 +64,6 @@ public class UFOControllerCircle : MonoBehaviour {
 
     void OnDestroy()
     {
-        count--;
+        count = Mathf.Max(0, count - 1);
     }
 }

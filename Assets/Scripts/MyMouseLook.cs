@@ -1,19 +1,6 @@
 ﻿using UnityEngine;
-using System.Collections;
+using UnityEngine.XR;
 
-/// MouseLook rotates the transform based on the mouse delta.
-/// Minimum and Maximum values can be used to constrain the possible rotation
-
-/// To make an FPS style character:
-/// - Create a capsule.
-/// - Add a rigid body to the capsule
-/// - Add the MouseLook script to the capsule.
-///   -> Set the mouse look to use LookX. (You want to only turn character but not tilt it)
-/// - Add FPSWalker script to the capsule
-
-/// - Create a camera. Make the camera a child of the capsule. Reset it's transform.
-/// - Add a MouseLook script to the camera.
-///   -> Set the mouse look to use LookY. (You want the camera to tilt up and down like a head. The character already turns.)
 [AddComponentMenu("Camera-Control/Mouse Look")]
 public class MyMouseLook : MonoBehaviour
 {
@@ -30,60 +17,103 @@ public class MyMouseLook : MonoBehaviour
     float rotationX = 0F;
     float rotationY = 0F;
 
+    Vector3 basePosition;
     Quaternion originalRotation;
+    Transform cameraTransform;
 
-    void Update()
+    void Awake()
     {
-#if !UNITY_ANDROID || UNITY_EDITOR
-        // Read the mouse input axis
-        rotationX += Input.GetAxis("Mouse X") * sensitivityX;
-        rotationY += Input.GetAxis("Mouse Y") * sensitivityY;
+        cameraTransform = transform;
+        basePosition = transform.localPosition;
+        originalRotation = transform.localRotation;
+    }
 
-        rotationX = ClampAngle(rotationX, minimumX, maximumX);
-        rotationY = ClampAngle(rotationY, minimumY, maximumY);
+    void OnEnable()
+    {
+        Application.onBeforeRender += OnBeforeRender;
+    }
 
-        Quaternion xQuaternion = Quaternion.AngleAxis(rotationX, Vector3.up);
-        Quaternion yQuaternion = Quaternion.AngleAxis(rotationY, -Vector3.right);
-
-        transform.localRotation = originalRotation * xQuaternion * yQuaternion;
-#endif
-        if (Input.GetKey(KeyCode.W) || Input.GetButton("Fire2"))
-        {
-            transform.position += Camera.main.transform.forward * sensitivity * Time.deltaTime;
-        }
-        if (Input.GetKey(KeyCode.S))
-        {
-            transform.position -= Camera.main.transform.forward * sensitivity * Time.deltaTime;
-        }
-        /*
-        if (Input.GetKey(KeyCode.D))
-        {
-            transform.position += Camera.main.transform.right * sensitivity * Time.deltaTime;
-        }
-        if (Input.GetKey(KeyCode.A))
-        {
-            transform.position -= Camera.main.transform.right * sensitivity * Time.deltaTime;
-        }
-        */
+    void OnDisable()
+    {
+        Application.onBeforeRender -= OnBeforeRender;
     }
 
     void Start()
     {
-#if !UNITY_ANDROID || UNITY_EDITOR
-        // Make the rigid body not change rotation
-        originalRotation = transform.localRotation;
-#endif
         Cursor.visible = false;
     }
 
+    void Update()
+    {
+        if (XRSettings.isDeviceActive)
+        {
+            UpdateXRPose();
+        }
+        else
+        {
 #if !UNITY_ANDROID || UNITY_EDITOR
+            rotationX += Input.GetAxis("Mouse X") * sensitivityX;
+            rotationY += Input.GetAxis("Mouse Y") * sensitivityY;
+
+            rotationX = ClampAngle(rotationX, minimumX, maximumX);
+            rotationY = ClampAngle(rotationY, minimumY, maximumY);
+
+            Quaternion xQuaternion = Quaternion.AngleAxis(rotationX, Vector3.up);
+            Quaternion yQuaternion = Quaternion.AngleAxis(rotationY, -Vector3.right);
+
+            transform.localRotation = originalRotation * xQuaternion * yQuaternion;
+#endif
+        }
+
+        if (Input.GetKey(KeyCode.W) || Input.GetButton("Fire2"))
+        {
+            Vector3 delta = cameraTransform.forward * sensitivity * Time.deltaTime;
+            basePosition += delta;
+            if (!XRSettings.isDeviceActive)
+            {
+                transform.localPosition = basePosition;
+            }
+        }
+        if (Input.GetKey(KeyCode.S))
+        {
+            Vector3 delta = cameraTransform.forward * sensitivity * Time.deltaTime;
+            basePosition -= delta;
+            if (!XRSettings.isDeviceActive)
+            {
+                transform.localPosition = basePosition;
+            }
+        }
+    }
+
+    void OnBeforeRender()
+    {
+        if (XRSettings.isDeviceActive)
+        {
+            UpdateXRPose();
+        }
+    }
+
+    void UpdateXRPose()
+    {
+        InputDevice centerEye = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
+        if (!centerEye.isValid) return;
+
+        if (centerEye.TryGetFeatureValue(CommonUsages.centerEyePosition, out Vector3 headPos))
+        {
+            transform.localPosition = basePosition + (originalRotation * headPos);
+        }
+        if (centerEye.TryGetFeatureValue(CommonUsages.centerEyeRotation, out Quaternion headRot))
+        {
+            transform.localRotation = originalRotation * headRot;
+        }
+    }
+
     public static float ClampAngle(float angle, float min, float max)
     {
         if (angle < -360F)
-         angle += 360F;
+            angle += 360F;
         if (angle > 360F)
-         angle -= 360F;
+            angle -= 360F;
         return Mathf.Clamp(angle, min, max);
     }
-#endif
 }

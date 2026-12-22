@@ -10,6 +10,9 @@ public class PlayerTracker : MonoBehaviour
     public float xoffset;
     public float yoffset;
 
+    private Camera mainCam;
+    private RectTransform canvasRect;
+
     public static void SetTrackingObject(GameObject track)
     {
         trackingObject = track;
@@ -17,51 +20,46 @@ public class PlayerTracker : MonoBehaviour
 
     void Start()
     {
-        GetComponent<Canvas>().worldCamera = Camera.main;
+        mainCam = Camera.main;
+        GetComponent<Canvas>().worldCamera = mainCam;
+        canvasRect = screenCanvas.GetComponent<RectTransform>();
         OnScreenSprite.enabled = false;
         debugText.enabled = false;
+        debugText.text = "";
     }
 
     void Update()
     {
-        if (trackingObject != null)
+        if (trackingObject != null && mainCam != null)
         {
-            Vector3 screenMiddle = new Vector3(Screen.width / 2, Screen.height / 2, 0);
+            Vector3 screenMiddle = new Vector3(Screen.width / 2f, Screen.height / 2f, 0f);
+            Vector3 screenpos = mainCam.WorldToScreenPoint(trackingObject.transform.position);
 
-            Vector3 screenpos = Camera.main.WorldToScreenPoint(trackingObject.transform.position);
-
-            float tarAngle = (Mathf.Atan2(screenpos.x - screenMiddle.x, Screen.height - screenpos.y - screenMiddle.y) * Mathf.Rad2Deg) + 90;
-            if (tarAngle < 0)
+            float tarAngle = (Mathf.Atan2(screenpos.x - screenMiddle.x, Screen.height - screenpos.y - screenMiddle.y) * Mathf.Rad2Deg) + 90f;
+            if (tarAngle < 0f)
             {
-                tarAngle += 360;
+                tarAngle += 360f;
             }
 
-            //debugText.text = Mathf.RoundToInt(tarAngle).ToString() + " " + Mathf.RoundToInt(screenpos.x).ToString() + " " + Mathf.RoundToInt(screenpos.y).ToString() + " " + Mathf.RoundToInt(screenpos.z).ToString();
-            debugText.text = "";
-
-            if (/*(screenpos.x > Screen.width) || (screenpos.y > Screen.height) || (screenpos.y < 0) || (screenpos.x < 0) || */ (screenpos.z < 0))
+            if (screenpos.z < 0f)
             {
                 OnScreenSprite.enabled = true;
-
                 OnScreenSprite.material.SetFloat("_Alpha", 0.5f);
+                screenpos = new Vector3(Screen.width / 2f, Screen.height / 2f, screenpos.z);
+                tarAngle -= 180f;
             }
             else
             {
                 OnScreenSprite.enabled = false;
             }
 
-            if (screenpos.z < 0)
-            {
-                screenpos = new Vector3(Screen.width / 2, Screen.height / 2, screenpos.z);
-                tarAngle = tarAngle - 180;
-            }
             screenpos.x = Screen.width * xoffset;
             screenpos.y = Screen.height * yoffset;
 
-            RectTransformUtility.ScreenPointToWorldPointInRectangle(screenCanvas.GetComponent<RectTransform>(), screenpos, Camera.main, out screenpos);
+            RectTransformUtility.ScreenPointToWorldPointInRectangle(canvasRect, screenpos, mainCam, out screenpos);
 
             OnScreenSprite.rectTransform.position = screenpos;
-            OnScreenSprite.transform.rotation = Camera.main.transform.rotation * Quaternion.Euler(0, 0, tarAngle);
+            OnScreenSprite.transform.rotation = mainCam.transform.rotation * Quaternion.Euler(0, 0, tarAngle);
         }
         else
         {

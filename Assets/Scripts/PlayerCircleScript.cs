@@ -15,27 +15,43 @@ public class PlayerCircleScript : MonoBehaviour {
     public float radius;
 
     private float positionAngle = 0;
-
+    private float horizontalInput = 0f;
     private bool button = false;
+    private Rigidbody rb;
     static public int count = 0;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
 
     void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.tag != "Untagged")
+        if (!collider.gameObject.CompareTag("Untagged"))
         {
             AudioSource.PlayClipAtPoint(deathSound, transform.position);
             Destroy(collider.gameObject);
             Destroy(gameObject);
-            GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
     }
 
     void OnDestroy()
     {
-        count--;
+        count = Mathf.Max(0, count - 1);
     }
 
-    // Use this for initialization
+    void UpdatePositionFromAngle()
+    {
+        float x = Mathf.Sin(positionAngle) * radius;
+        float z = Mathf.Cos(positionAngle) * radius;
+        Vector3 pos = new Vector3(x, 0, z) + center;
+        Quaternion rot = Quaternion.LookRotation(center - pos, Vector3.up) * Quaternion.Euler(-90, 0, 0);
+
+        rb.MovePosition(pos);
+        rb.MoveRotation(rot);
+    }
+
     void Start()
     {
         count++;
@@ -51,76 +67,48 @@ public class PlayerCircleScript : MonoBehaviour {
         }
 
         Vector3 euler = quaternion.eulerAngles;
-
         positionAngle = euler.y * Mathf.Deg2Rad + 0.01f;
 
-        // the X & Y position for this angle are calculated using Sin & Cos
-        float x = Mathf.Sin(positionAngle) * radius;
-        float y = Mathf.Cos(positionAngle) * radius;
-        Vector3 pos = new Vector3(x, 0, y) + center;
-        Quaternion rot = Quaternion.FromToRotation(Vector3.forward, center - pos) * Quaternion.Euler(-90, 0, 0);
-
-        GetComponent<Rigidbody>().MovePosition(pos);
-        GetComponent<Rigidbody>().MoveRotation(rot);
+        UpdatePositionFromAngle();
     }
 
     void FireProjectile()
     {
         if (LaserScript.count < playerMaxShots)
         {
-            GameObject laser = Instantiate(playerLaserPrefab, transform.position, Quaternion.identity) as GameObject;
+            GameObject laser = Instantiate(playerLaserPrefab, transform.position, Quaternion.identity);
             laser.GetComponent<Rigidbody>().velocity = new Vector3(0f, projectileSpeed, 0);
             AudioSource.PlayClipAtPoint(projectileSound, laser.transform.position);
         }
     }
 
-    void FixedUpdate()
+    void Update()
     {
-        if (Input.GetAxis("Horizontal") < 0)
-        {
-            positionAngle = positionAngle - speed * Time.fixedDeltaTime;
+        horizontalInput = Input.GetAxis("Horizontal");
 
-            // the X &amp; Y position for this angle are calculated using Sin &amp; Cos
-            float x = Mathf.Sin(positionAngle) * radius;
-            float y = Mathf.Cos(positionAngle) * radius;
-            Vector3 pos = new Vector3(x, 0, y) + center;
-            Quaternion rot = Quaternion.FromToRotation(Vector3.forward, center - pos) * Quaternion.Euler(-90, 0, 0);
-
-            GetComponent<Rigidbody>().MovePosition(pos);
-            GetComponent<Rigidbody>().MoveRotation(rot);
-        }
-        else if (Input.GetAxis("Horizontal") > 0)
-        {
-            positionAngle = positionAngle + speed * Time.fixedDeltaTime;
-
-            // the X &amp; Y position for this angle are calculated using Sin &amp; Cos
-            float x = Mathf.Sin(positionAngle) * radius;
-            float y = Mathf.Cos(positionAngle) * radius;
-            Vector3 pos = new Vector3(x, 0, y) + center;
-
-            Quaternion rot;
-            if (positionAngle == Mathf.PI)
-            {
-                rot = Quaternion.FromToRotation(Vector3.forward, center - pos) * Quaternion.Euler(-90, 0, 0) * Quaternion.Euler(0, 0, 180);
-            }
-            else
-            {
-                rot = Quaternion.FromToRotation(Vector3.forward, center - pos) * Quaternion.Euler(-90, 0, 180);
-            }
-            
-            GetComponent<Rigidbody>().MovePosition(pos);
-            GetComponent<Rigidbody>().MoveRotation(rot);
-        }
-
-        if (Input.GetButton("Fire1") && button == false)
+        if (Input.GetButton("Fire1") && !button)
         {
             button = true;
-            InvokeRepeating("FireProjectile", 0.0001f, projectileRepeatRate);
+            InvokeRepeating(nameof(FireProjectile), 0.0001f, projectileRepeatRate);
         }
-        else if (!Input.GetButton("Fire1") && button == true)
+        else if (!Input.GetButton("Fire1") && button)
         {
             button = false;
-            CancelInvoke("FireProjectile");
+            CancelInvoke(nameof(FireProjectile));
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (horizontalInput < 0f)
+        {
+            positionAngle -= speed * Time.fixedDeltaTime;
+            UpdatePositionFromAngle();
+        }
+        else if (horizontalInput > 0f)
+        {
+            positionAngle += speed * Time.fixedDeltaTime;
+            UpdatePositionFromAngle();
         }
     }
 }

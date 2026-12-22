@@ -13,7 +13,7 @@ public class FormationScript : MonoBehaviour {
     public float speedUp;
     public GameObject UFOPrefab1;
     public GameObject UFOPrefab2;
-    static float elapsedTime = 0f;
+    float elapsedTime = 0f;
     int stepSoundCount = 0;
     public float stepSoundSpeed;
     public float stepDownAmount;
@@ -32,18 +32,35 @@ public class FormationScript : MonoBehaviour {
     public Mesh alienFormationMesh2 = null;
 
     bool whichisactive = true;
+    Rigidbody rb;
+    AudioSource audioSource;
+    MeshFilter meshFilter;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        audioSource = GetComponent<AudioSource>();
+        meshFilter = GetComponent<MeshFilter>();
+        UFOController.count = 0;
+    }
+
+    void OnDestroy()
+    {
+        if (alienFormationMesh1 != null) Destroy(alienFormationMesh1);
+        if (alienFormationMesh2 != null) Destroy(alienFormationMesh2);
+    }
 
     public void ToggleRight()
     {
         speed = -Mathf.Abs(speed);
-        GetComponent<Rigidbody>().velocity = new Vector3(speed, 0, 0); ;
+        rb.velocity = new Vector3(speed, 0, 0);
         movedown = true;
     }
 
     public void ToggleLeft()
     {
         speed = Mathf.Abs(speed);
-        GetComponent<Rigidbody>().velocity = new Vector3(speed, 0, 0); ;
+        rb.velocity = new Vector3(speed, 0, 0);
         movedown = true;
     }
 
@@ -59,13 +76,12 @@ public class FormationScript : MonoBehaviour {
         if (speed > 0)
         {
             speed = speed + speedUp;
-            GetComponent<Rigidbody>().velocity = new Vector3(speed, 0, 0); ;
         }
         else
         {
             speed = speed - speedUp;
-            GetComponent<Rigidbody>().velocity = new Vector3(speed, 0, 0); ;
         }
+        rb.velocity = new Vector3(speed, 0, 0);
     }
 
     void MoveDownCheck()
@@ -73,20 +89,20 @@ public class FormationScript : MonoBehaviour {
         if (transform.position.x > max)
         {
             speed = -Mathf.Abs(speed);
-            GetComponent<Rigidbody>().velocity = new Vector3(speed, 0, 0);
+            rb.velocity = new Vector3(speed, 0, 0);
             movedown = true;
         }
         else if (transform.position.x < min)
         {
             speed = Mathf.Abs(speed);
-            GetComponent<Rigidbody>().velocity = new Vector3(speed, 0, 0);
+            rb.velocity = new Vector3(speed, 0, 0);
             movedown = true;
         }
 
         if (movedown)
         {
             movedown = false;
-            GetComponent<Rigidbody>().MovePosition(new Vector3(
+            rb.MovePosition(new Vector3(
                     transform.position.x,
                     transform.position.y - stepDownAmount,
                     transform.position.z));
@@ -118,30 +134,20 @@ public class FormationScript : MonoBehaviour {
             switch (stepSoundCount)
             {
                 case 0:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound0);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound0);
+                    break;
                 case 1:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound1);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound1);
+                    break;
                 case 2:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound2);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound2);
+                    break;
                 case 3:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound3);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound3);
+                    break;
                 default:
-                    {
-                        stepSoundCount = 0;
-                        break;
-                    }
+                    stepSoundCount = 0;
+                    break;
             }
             stepSoundCount++;
             if (stepSoundCount > 3)
@@ -175,19 +181,19 @@ public class FormationScript : MonoBehaviour {
     {
         if (stepSoundCount % 2 == 0)
         {
-            if (alienFormationMeshUpdateTrigger1 == true)
+            if (alienFormationMeshUpdateTrigger1)
             {
                 UpdateMesh1();
             }
-            transform.GetComponent<MeshFilter>().sharedMesh = alienFormationMesh1;
+            meshFilter.sharedMesh = alienFormationMesh1;
         }
         else
         {
-            if (alienFormationMeshUpdateTrigger2 == true)
+            if (alienFormationMeshUpdateTrigger2)
             {
                 UpdateMesh2();
             }
-            transform.GetComponent<MeshFilter>().sharedMesh = alienFormationMesh2;
+            meshFilter.sharedMesh = alienFormationMesh2;
         }
     }
 
@@ -321,10 +327,10 @@ public class FormationScript : MonoBehaviour {
     void Start()
     {
         // start the formation moving
-        GetComponent<Rigidbody>().velocity = new Vector3(speed, 0, 0); ;
+        rb.velocity = new Vector3(speed, 0, 0);
 
         UpdateMesh1();
         UpdateMesh2();
-        transform.GetComponent<MeshFilter>().mesh = alienFormationMesh1;
+        meshFilter.sharedMesh = alienFormationMesh1;
     }
 }

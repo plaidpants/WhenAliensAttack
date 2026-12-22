@@ -22,7 +22,7 @@ public class LaserScript : MonoBehaviour {
     void OnDestroy()
     {
         // keep track of how many there are of these
-        count--;
+        count = Mathf.Max(0, count - 1);
     }
 
 	void Start ()

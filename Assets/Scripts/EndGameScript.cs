@@ -6,7 +6,7 @@ public class EndGameScript : MonoBehaviour {
 
     void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.tag == "Alien")
+        if (collider.gameObject.CompareTag("Alien"))
         {
             SceneManager.LoadScene(1);
         }

@@ -6,14 +6,14 @@ public class BarrierScript : MonoBehaviour {
     public AudioClip destructionSound;
     public GameObject explosionPrefab;
     
-    void OnTriggerEnter (Collider collider)
-	{
-		AudioSource.PlayClipAtPoint(destructionSound, transform.position);
-        if (collider.gameObject.tag != "Alien")
+    void OnTriggerEnter(Collider collider)
+    {
+        AudioSource.PlayClipAtPoint(destructionSound, transform.position);
+        if (!collider.gameObject.CompareTag("Alien"))
         {
             Destroy(collider.gameObject);
         }
-		Destroy(gameObject);
-        GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;
+        Destroy(gameObject);
+        Instantiate(explosionPrefab, transform.position, Quaternion.identity);
     }
 }

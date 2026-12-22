@@ -10,32 +10,41 @@ public class UFOController : MonoBehaviour {
     public float min;
     public float max;
     public static int count = 0;
+    private Rigidbody rb;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
 
     void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.tag != "Untagged")
+        if (!collider.gameObject.CompareTag("Untagged"))
         {
             AudioSource.PlayClipAtPoint(deathSound, transform.position);
             Destroy(collider.gameObject);
             Destroy(gameObject);
-            GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
         }
 
         if ((transform.position.x > max) || (transform.position.x < min))
         {
-            Destroy(transform.parent.gameObject);
+            if (transform.parent != null)
+            {
+                Destroy(transform.parent.gameObject);
+            }
             Destroy(gameObject);
         }
     }
 
-    // Use this for initialization
-    void Start () {
+    void Start()
+    {
         count++;
-        GetComponent<Rigidbody>().velocity = Vector3.right * speed;
-        GetComponent<Rigidbody>().angularVelocity = Vector3.down * rotationSpeed ;
+        rb.velocity = Vector3.right * speed;
+        rb.angularVelocity = Vector3.down * rotationSpeed;
     }
 
-    void FixedUpdate ()
+    void FixedUpdate()
     {
         if ((transform.position.x > max) || (transform.position.x < min))
         {
@@ -45,6 +54,6 @@ public class UFOController : MonoBehaviour {
 
     void OnDestroy()
     {
-        count--;
+        count = Mathf.Max(0, count - 1);
     }
 }

@@ -13,17 +13,20 @@ public class AlienControllerCircle : MonoBehaviour {
 
     void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.tag != "Untagged")
+        if (!collider.gameObject.CompareTag("Untagged"))
         {
             AudioSource.PlayClipAtPoint(deathSound, transform.position);
             Destroy(collider.gameObject);
 
-            if (collider.gameObject.tag != ("Barrier"))
+            if (!collider.gameObject.CompareTag("Barrier"))
             {
                 Destroy(gameObject);
-                GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;
-                formationScript.alienFormationMeshUpdateTrigger1 = true;
-                formationScript.alienFormationMeshUpdateTrigger2 = true;
+                Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+                if (formationScript != null)
+                {
+                    formationScript.alienFormationMeshUpdateTrigger1 = true;
+                    formationScript.alienFormationMeshUpdateTrigger2 = true;
+                }
             }
         }
     }
@@ -38,17 +41,16 @@ public class AlienControllerCircle : MonoBehaviour {
     
     void Start()
     {
-        formationScript = GetComponentInParent<FormationCircleScript>() as FormationCircleScript;
+        formationScript = GetComponentInParent<FormationCircleScript>();
     }
 
     void FireProjectile()
     {
-        RaycastHit hit;
-        if (Physics.Raycast(transform.position, Vector3.down, out hit) == true)
+        if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit))
         {
-            if (hit.collider.gameObject.tag != "Alien")
+            if (!hit.collider.gameObject.CompareTag("Alien"))
             {
-                GameObject laser = Instantiate(enemyLaserPrefab, transform.position, Quaternion.identity) as GameObject;
+                GameObject laser = Instantiate(enemyLaserPrefab, transform.position, Quaternion.identity);
                 laser.GetComponent<Rigidbody>().velocity = new Vector3(0f, -projectileSpeed, 0);
             }
         }

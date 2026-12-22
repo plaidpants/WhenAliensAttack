@@ -18,7 +18,7 @@ public class FormationCircleScript : MonoBehaviour {
     public GameObject AlienPrefab3;
     public GameObject AlienPrefab4;
     public GameObject AlienPrefab5;
-    static float elapsedTime = 0f;
+    float elapsedTime = 0f;
     int stepSoundCount = 0;
     int toggleCount = 0;
     public float stepSoundSpeed;
@@ -44,6 +44,23 @@ public class FormationCircleScript : MonoBehaviour {
     public Mesh alienFormationMesh2 = null;
 
     bool whichisactive = true;
+    Rigidbody rb;
+    AudioSource audioSource;
+    MeshFilter meshFilter;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+        audioSource = GetComponent<AudioSource>();
+        meshFilter = GetComponent<MeshFilter>();
+        UFOControllerCircle.count = 0;
+    }
+
+    void OnDestroy()
+    {
+        if (alienFormationMesh1 != null) Destroy(alienFormationMesh1);
+        if (alienFormationMesh2 != null) Destroy(alienFormationMesh2);
+    }
 
     public void Toggle()
     {
@@ -77,7 +94,7 @@ public class FormationCircleScript : MonoBehaviour {
     {
         if (movedown)
         {
-            GetComponent<Rigidbody>().MovePosition(new Vector3(
+            rb.MovePosition(new Vector3(
                     transform.position.x,
                     transform.position.y - stepDownAmount,
                     transform.position.z));
@@ -86,7 +103,7 @@ public class FormationCircleScript : MonoBehaviour {
 
         if (speedChanged)
         {
-            GetComponent<Rigidbody>().angularVelocity = new Vector3(0, rotationSpeed, 0);
+            rb.angularVelocity = new Vector3(0, rotationSpeed, 0);
             speedChanged = false;
         }
     }
@@ -115,30 +132,20 @@ public class FormationCircleScript : MonoBehaviour {
             switch (stepSoundCount)
             {
                 case 0:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound0);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound0);
+                    break;
                 case 1:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound1);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound1);
+                    break;
                 case 2:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound2);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound2);
+                    break;
                 case 3:
-                    {
-                        GetComponent<AudioSource>().PlayOneShot(StepSound3);
-                        break;
-                    }
+                    audioSource.PlayOneShot(StepSound3);
+                    break;
                 default:
-                    {
-                        stepSoundCount = 0;
-                        break;
-                    }
+                    stepSoundCount = 0;
+                    break;
             }
             stepSoundCount++;
             if (stepSoundCount > 3)
@@ -148,7 +155,7 @@ public class FormationCircleScript : MonoBehaviour {
             elapsedTime = 0;
 
             toggleCount++;
-            if (toggleCount % toggleCountMax == 0)
+            if (toggleCountMax > 0 && toggleCount % toggleCountMax == 0)
             {
                 Toggle();
             }
@@ -178,19 +185,19 @@ public class FormationCircleScript : MonoBehaviour {
     {
         if (stepSoundCount % 2 == 0)
         {
-            if (alienFormationMeshUpdateTrigger1 == true)
+            if (alienFormationMeshUpdateTrigger1)
             {
                 UpdateMesh1();
             }
-            transform.GetComponent<MeshFilter>().sharedMesh = alienFormationMesh1;
+            meshFilter.sharedMesh = alienFormationMesh1;
         }
         else
         {
-            if (alienFormationMeshUpdateTrigger2 == true)
+            if (alienFormationMeshUpdateTrigger2)
             {
                 UpdateMesh2();
             }
-            transform.GetComponent<MeshFilter>().sharedMesh = alienFormationMesh2;
+            meshFilter.sharedMesh = alienFormationMesh2;
         }
     }
 
@@ -205,19 +212,6 @@ public class FormationCircleScript : MonoBehaviour {
         UFOCheck(Time.fixedDeltaTime);
 
         MeshCheck();
-    }
-    
-    void Update()
-    {
-//        MoveCheck();
-
-//        NewSceneCheck(Time.time);
-
-//        StepSoundCheck(Time.deltaTime);
-
-//        UFOCheck(Time.deltaTime);
-
-//        MeshCheck();
     }
 
     public void UpdateMesh1()
@@ -408,6 +402,6 @@ public class FormationCircleScript : MonoBehaviour {
         // create initial single mesh for performance
         UpdateMesh1();
         UpdateMesh2();
-        transform.GetComponent<MeshFilter>().mesh = alienFormationMesh1;
+        meshFilter.sharedMesh = alienFormationMesh1;
     }
 }

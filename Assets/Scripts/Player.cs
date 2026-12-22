@@ -18,26 +18,32 @@ public class Player : MonoBehaviour {
     public float mousedeadzone;
     
     private bool button = false;
+    private float horizontalInput = 0f;
+    private Rigidbody rb;
     static public int count = 0;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
 
     void OnTriggerEnter(Collider collider)
     {
-        if (collider.gameObject.tag != "Untagged")
+        if (!collider.gameObject.CompareTag("Untagged"))
         {
             AudioSource.PlayClipAtPoint(deathSound, transform.position);
             Destroy(collider.gameObject);
             Destroy(gameObject);
-            GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;
-       }
+            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
+        }
     }
 
     void OnDestroy()
     {
-        count--;
+        count = Mathf.Max(0, count - 1);
     }
 
-    // Use this for initialization
-    void Start ()
+    void Start()
     {
         PlayerTracker.SetTrackingObject(gameObject);
         count++;
@@ -47,48 +53,43 @@ public class Player : MonoBehaviour {
     {
         if (LaserScript.count < playerMaxShots)
         {
-            GameObject laser = Instantiate(playerLaserPrefab, transform.position, Quaternion.identity) as GameObject;
+            GameObject laser = Instantiate(playerLaserPrefab, transform.position, Quaternion.identity);
             laser.GetComponent<Rigidbody>().velocity = new Vector3(0f, projectileSpeed, 0);
             AudioSource.PlayClipAtPoint(projectileSound, laser.transform.position);
         }
     }
 
-	void FixedUpdate () 
+    void Update()
     {
-        if (((Input.GetAxis("Horizontal") < -deadzone)
-#if UNITY_ANDROID && !UNITY_EDITOR
-//           || (Input.mousePosition.x  < Screen.width / 2 - Screen.width * mousedeadzone)
-#endif
-            )
-            && (transform.position.x > min))
+        horizontalInput = Input.GetAxis("Horizontal");
+
+        if (Input.GetButton("Fire1") && !button)
         {
-            GetComponent<Rigidbody>().MovePosition( new Vector3(
-				Mathf.Clamp(transform.position.x - speed * Time.deltaTime, min, max), 
-				transform.position.y, 
-				transform.position.z));
-		}
-		else if (((Input.GetAxis("Horizontal") > deadzone)
-#if UNITY_ANDROID && !UNITY_EDITOR
-//            || (Input.mousePosition.x > Screen.width / 2 + Screen.width*mousedeadzone)
-#endif
-            )
-            && (transform.position.x < max))
-		{
-            GetComponent<Rigidbody>().MovePosition( new Vector3(
-				Mathf.Clamp(transform.position.x + speed * Time.deltaTime, min, max), 
-				transform.position.y, 
-				transform.position.z));
-		}
-		
-		if (Input.GetButton("Fire1") && button == false)
-		{
-			button = true;
-			InvokeRepeating("FireProjectile", 0.0001f, projectileRepeatRate);
-		}
-		else if (!Input.GetButton("Fire1") && button == true)
-		{
-			button = false;
-			CancelInvoke("FireProjectile");
-		}
-	}
+            button = true;
+            InvokeRepeating(nameof(FireProjectile), 0.0001f, projectileRepeatRate);
+        }
+        else if (!Input.GetButton("Fire1") && button)
+        {
+            button = false;
+            CancelInvoke(nameof(FireProjectile));
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (horizontalInput < -deadzone && transform.position.x > min)
+        {
+            rb.MovePosition(new Vector3(
+                Mathf.Clamp(transform.position.x - speed * Time.fixedDeltaTime, min, max),
+                transform.position.y,
+                transform.position.z));
+        }
+        else if (horizontalInput > deadzone && transform.position.x < max)
+        {
+            rb.MovePosition(new Vector3(
+                Mathf.Clamp(transform.position.x + speed * Time.fixedDeltaTime, min, max),
+                transform.position.y,
+                transform.position.z));
+        }
+    }
 }
