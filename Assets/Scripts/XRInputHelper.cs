@@ -52,13 +52,19 @@ public static class XRInputHelper
             trackingOriginInitialized = true;
         }
 
-        // Enable medium Fixed Foveated Rendering on Quest for extra GPU headroom
+        // Enable medium Fixed Foveated Rendering and sync physics timestep to the headset refresh rate
         displaySubsystems.Clear();
         SubsystemManager.GetSubsystems(displaySubsystems);
         foreach (XRDisplaySubsystem display in displaySubsystems)
         {
             if (!display.running) continue;
             display.foveatedRenderingLevel = 0.5f;
+
+            if (display.TryGetDisplayRefreshRate(out float refreshRate) && refreshRate >= 60f)
+            {
+                Time.fixedDeltaTime = 1f / refreshRate;
+                Time.maximumDeltaTime = Time.fixedDeltaTime * 2f;
+            }
         }
     }
 
