@@ -45,12 +45,12 @@ public class SlideShow : MonoBehaviour {
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.F12))
+        if (XRInputHelper.GetRecenterDown())
         {
             RecenterXR();
         }
 
-        if (Input.GetKeyDown(KeyCode.F1) || Input.GetButtonDown("Fire1") || Input.GetButtonDown("Submit"))
+        if (XRInputHelper.GetNextSceneKeyDown() || XRInputHelper.GetConfirmDown())
         {
             LoadNextScene();
         }

@@ -59,12 +59,7 @@ public class PlayerCircleScript : MonoBehaviour {
         PlayerTracker.SetTrackingObject(gameObject);
 
         // start position where we are currently looking
-        Quaternion quaternion = Quaternion.identity;
-        InputDevice centerEye = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
-        if (centerEye.isValid)
-        {
-            centerEye.TryGetFeatureValue(CommonUsages.centerEyeRotation, out quaternion);
-        }
+        XRInputHelper.TryGetHeadPose(out _, out Quaternion quaternion);
 
         Vector3 euler = quaternion.eulerAngles;
         positionAngle = euler.y * Mathf.Deg2Rad + 0.01f;
@@ -84,14 +79,15 @@ public class PlayerCircleScript : MonoBehaviour {
 
     void Update()
     {
-        horizontalInput = Input.GetAxis("Horizontal");
+        horizontalInput = XRInputHelper.GetHorizontal();
+        bool fireHeld = XRInputHelper.GetFire();
 
-        if (Input.GetButton("Fire1") && !button)
+        if (fireHeld && !button)
         {
             button = true;
             InvokeRepeating(nameof(FireProjectile), 0.0001f, projectileRepeatRate);
         }
-        else if (!Input.GetButton("Fire1") && button)
+        else if (!fireHeld && button)
         {
             button = false;
             CancelInvoke(nameof(FireProjectile));

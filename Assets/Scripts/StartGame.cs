@@ -9,9 +9,9 @@ public class StartGame : MonoBehaviour {
         PlayerTracker.SetTrackingObject(gameObject);
     }
 
-	// Update is called once per frame
-	void Update () {
-        if (Input.GetButtonDown("Fire1") || Input.GetButtonDown("Submit"))
+    void Update()
+    {
+        if (XRInputHelper.GetConfirmDown())
         {
             SceneManager.LoadScene(2);
         }

@@ -12,10 +12,9 @@ public class LoseGame : MonoBehaviour
         PlayerTracker.SetTrackingObject(gameObject);
     }
 
-	// Update is called once per frame
-	void Update ()
+    void Update()
     {
-        if (Input.GetButtonDown("Fire1") || Input.GetButtonDown("Submit") || (loseAudio.isPlaying == false))
+        if (XRInputHelper.GetConfirmDown() || !loseAudio.isPlaying)
         {
             SceneManager.LoadScene(0);
         }

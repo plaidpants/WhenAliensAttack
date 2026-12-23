@@ -44,15 +44,14 @@ public class FormationCircleScript : MonoBehaviour {
     public Mesh alienFormationMesh2 = null;
 
     bool whichisactive = true;
+    int lastAnimationParity = 0;
     Rigidbody rb;
     AudioSource audioSource;
-    MeshFilter meshFilter;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
         audioSource = GetComponent<AudioSource>();
-        meshFilter = GetComponent<MeshFilter>();
         UFOControllerCircle.count = 0;
     }
 
@@ -181,23 +180,48 @@ public class FormationCircleScript : MonoBehaviour {
         }
     }
 
+    void EnableChildRenderers()
+    {
+        MeshRenderer parentRenderer = GetComponent<MeshRenderer>();
+        if (parentRenderer != null)
+        {
+            parentRenderer.enabled = false;
+        }
+
+        foreach (Transform child in transform)
+        {
+            foreach (Transform grandchild in child)
+            {
+                MeshRenderer mr = grandchild.GetComponent<MeshRenderer>();
+                if (mr != null)
+                {
+                    mr.enabled = true;
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    mr.receiveShadows = false;
+                }
+            }
+        }
+    }
+
+    void FlipAnimationFrame()
+    {
+        foreach (Transform child in transform)
+        {
+            foreach (Transform grandchild in child)
+            {
+                grandchild.gameObject.SetActive(!grandchild.gameObject.activeSelf);
+            }
+        }
+        whichisactive = !whichisactive;
+    }
+
     void MeshCheck()
     {
-        if (stepSoundCount % 2 == 0)
+        int parity = stepSoundCount % 2;
+        if (parity != lastAnimationParity)
         {
-            if (alienFormationMeshUpdateTrigger1)
-            {
-                UpdateMesh1();
-            }
-            meshFilter.sharedMesh = alienFormationMesh1;
-        }
-        else
-        {
-            if (alienFormationMeshUpdateTrigger2)
-            {
-                UpdateMesh2();
-            }
-            meshFilter.sharedMesh = alienFormationMesh2;
+            lastAnimationParity = parity;
+            FlipAnimationFrame();
         }
     }
 
@@ -399,9 +423,8 @@ public class FormationCircleScript : MonoBehaviour {
             }
         }
 
-        // create initial single mesh for performance
-        UpdateMesh1();
-        UpdateMesh2();
-        meshFilter.sharedMesh = alienFormationMesh1;
+        // Render individual alien meshes directly instead of rebuilding combined meshes on every kill
+        EnableChildRenderers();
+        lastAnimationParity = stepSoundCount % 2;
     }
 }

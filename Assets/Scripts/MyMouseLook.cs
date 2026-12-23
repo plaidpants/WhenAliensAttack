@@ -1,5 +1,9 @@
 ﻿using UnityEngine;
 using UnityEngine.XR;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
+#endif
 
 [AddComponentMenu("Camera-Control/Mouse Look")]
 public class MyMouseLook : MonoBehaviour
@@ -14,46 +18,52 @@ public class MyMouseLook : MonoBehaviour
     public float minimumY = -60F;
     public float maximumY = 60F;
 
+#if !UNITY_ANDROID || UNITY_EDITOR
     float rotationX = 0F;
     float rotationY = 0F;
+#endif
 
-    Vector3 basePosition;
     Quaternion originalRotation;
     Transform cameraTransform;
 
     void Awake()
     {
-        cameraTransform = transform;
-        basePosition = transform.localPosition;
+        Camera childCam = GetComponentInChildren<Camera>();
+        cameraTransform = childCam != null ? childCam.transform : transform;
         originalRotation = transform.localRotation;
-    }
 
-    void OnEnable()
-    {
-        Application.onBeforeRender += OnBeforeRender;
-    }
+#if ENABLE_INPUT_SYSTEM
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
 
-    void OnDisable()
-    {
-        Application.onBeforeRender -= OnBeforeRender;
+        if (childCam != null && childCam.GetComponent<TrackedPoseDriver>() == null)
+        {
+            TrackedPoseDriver tpd = childCam.gameObject.AddComponent<TrackedPoseDriver>();
+            tpd.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
+            tpd.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
+            tpd.positionInput = new InputActionProperty(
+                new InputAction("HMD Position", InputActionType.Value, "<XRHMD>/centerEyePosition"));
+            tpd.rotationInput = new InputActionProperty(
+                new InputAction("HMD Rotation", InputActionType.Value, "<XRHMD>/centerEyeRotation"));
+            tpd.trackingStateInput = new InputActionProperty(
+                new InputAction("HMD Tracking State", InputActionType.Value, "<XRHMD>/trackingState"));
+        }
+#endif
     }
 
     void Start()
     {
         Cursor.visible = false;
+        XRInputHelper.EnsureTrackingOriginInitialized();
     }
 
     void Update()
     {
-        if (XRSettings.isDeviceActive)
-        {
-            UpdateXRPose();
-        }
-        else
+        if (!XRSettings.isDeviceActive)
         {
 #if !UNITY_ANDROID || UNITY_EDITOR
-            rotationX += Input.GetAxis("Mouse X") * sensitivityX;
-            rotationY += Input.GetAxis("Mouse Y") * sensitivityY;
+            Vector2 mouseDelta = XRInputHelper.GetMouseDelta();
+            rotationX += mouseDelta.x * sensitivityX;
+            rotationY += mouseDelta.y * sensitivityY;
 
             rotationX = ClampAngle(rotationX, minimumX, maximumX);
             rotationY = ClampAngle(rotationY, minimumY, maximumY);
@@ -65,46 +75,13 @@ public class MyMouseLook : MonoBehaviour
 #endif
         }
 
-        if (Input.GetKey(KeyCode.W) || Input.GetButton("Fire2"))
+        if (XRInputHelper.GetMoveForward())
         {
-            Vector3 delta = cameraTransform.forward * sensitivity * Time.deltaTime;
-            basePosition += delta;
-            if (!XRSettings.isDeviceActive)
-            {
-                transform.localPosition = basePosition;
-            }
+            transform.position += cameraTransform.forward * sensitivity * Time.deltaTime;
         }
-        if (Input.GetKey(KeyCode.S))
+        if (XRInputHelper.GetMoveBackward())
         {
-            Vector3 delta = cameraTransform.forward * sensitivity * Time.deltaTime;
-            basePosition -= delta;
-            if (!XRSettings.isDeviceActive)
-            {
-                transform.localPosition = basePosition;
-            }
-        }
-    }
-
-    void OnBeforeRender()
-    {
-        if (XRSettings.isDeviceActive)
-        {
-            UpdateXRPose();
-        }
-    }
-
-    void UpdateXRPose()
-    {
-        InputDevice centerEye = InputDevices.GetDeviceAtXRNode(XRNode.CenterEye);
-        if (!centerEye.isValid) return;
-
-        if (centerEye.TryGetFeatureValue(CommonUsages.centerEyePosition, out Vector3 headPos))
-        {
-            transform.localPosition = basePosition + (originalRotation * headPos);
-        }
-        if (centerEye.TryGetFeatureValue(CommonUsages.centerEyeRotation, out Quaternion headRot))
-        {
-            transform.localRotation = originalRotation * headRot;
+            transform.position -= cameraTransform.forward * sensitivity * Time.deltaTime;
         }
     }
 

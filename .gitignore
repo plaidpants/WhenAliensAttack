@@ -10,6 +10,9 @@ Obj/
 obj/
 Debug/
 Build/
+BuildQuest/
+*.apk
+*.aab
 
 # ===================================== #
 # Visual Studio / MonoDevelop generated #

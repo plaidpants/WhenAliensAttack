@@ -61,14 +61,15 @@ public class Player : MonoBehaviour {
 
     void Update()
     {
-        horizontalInput = Input.GetAxis("Horizontal");
+        horizontalInput = XRInputHelper.GetHorizontal();
+        bool fireHeld = XRInputHelper.GetFire();
 
-        if (Input.GetButton("Fire1") && !button)
+        if (fireHeld && !button)
         {
             button = true;
             InvokeRepeating(nameof(FireProjectile), 0.0001f, projectileRepeatRate);
         }
-        else if (!Input.GetButton("Fire1") && button)
+        else if (!fireHeld && button)
         {
             button = false;
             CancelInvoke(nameof(FireProjectile));
