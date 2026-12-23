@@ -87,6 +87,7 @@ MonoBehaviour:
   - {fileID: -4112769348461346402}
   - {fileID: -9074547905846162124}
   - {fileID: 3702818326445981141}
+  - {fileID: 4456487184237477915}
   - {fileID: -6989646414494163546}
   - {fileID: 5143597118666792305}
   m_renderMode: 1
@@ -95,8 +96,8 @@ MonoBehaviour:
     m_List: 00000000
   m_depthSubmissionMode: 0
   m_spacewarpMotionVectorTextureFormat: 0
-  m_optimizeBufferDiscards: 0
-  m_symmetricProjection: 0
+  m_optimizeBufferDiscards: 1
+  m_symmetricProjection: 1
 --- !u!114 &-7460436834490236803
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -629,6 +630,26 @@ MonoBehaviour:
   company: Unity
   priority: 0
   required: 0
+--- !u!114 &4456487184237477915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bf4c984cedb822429843a91eac4284a, type: 3}
+  m_Name: QuestRefreshRateFeature Android
+  m_EditorClassIdentifier: 
+  m_enabled: 1
+  nameUi: Quest Auto Max Refresh Rate
+  version: 1.0.0
+  featureIdInternal: com.whenaliensattack.openxr.questrefreshrate
+  openxrExtensionStrings: XR_FB_display_refresh_rate
+  company: MAMED
+  priority: 0
+  required: 0
 --- !u!114 &5137811756715170353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -792,7 +813,7 @@ MonoBehaviour:
   targetDevices:
   - visibleName: Quest
     manifestName: quest
-    enabled: 1
+    enabled: 0
   - visibleName: Quest 2
     manifestName: quest2
     enabled: 1
@@ -806,7 +827,7 @@ MonoBehaviour:
     manifestName: quest3s
     enabled: 1
   forceRemoveInternetPermission: 0
-  symmetricProjection: 0
+  symmetricProjection: 1
   foveatedRenderingApi: 0
   systemSplashScreen: {fileID: 0}
   optimizeBufferDiscards: 1
