@@ -25,6 +25,7 @@ public class Player : MonoBehaviour {
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        count++;
     }
 
     void OnTriggerEnter(Collider collider)
@@ -46,7 +47,6 @@ public class Player : MonoBehaviour {
     void Start()
     {
         PlayerTracker.SetTrackingObject(gameObject);
-        count++;
     }
 
     void FireProjectile()

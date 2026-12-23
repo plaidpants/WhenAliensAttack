@@ -19,15 +19,20 @@ public class LaserScript : MonoBehaviour {
         }
     }
 
-    void OnDestroy()
+    void Awake()
     {
-        // keep track of how many there are of these
-        count = Mathf.Max(0, count - 1);
+        // Increment synchronously on Instantiate so count always matches OnDestroy
+        count++;
     }
 
-	void Start ()
+    void Start()
     {
-        // keep track of how many there are of these
-        count++;
+        // Safety lifetime so a stray laser that misses a Destroyer trigger can never lock out firing
+        Destroy(gameObject, 6f);
+    }
+
+    void OnDestroy()
+    {
+        count = Mathf.Max(0, count - 1);
     }
 }

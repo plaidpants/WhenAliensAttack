@@ -4,7 +4,7 @@ using System.Collections;
 public class PlayerStartScript : MonoBehaviour {
     
     public float RespawnTime;
-    float DiedTime;
+    float DiedTime = -1f;
     public GameObject playerPrefab;
 
     void Awake()
@@ -13,26 +13,22 @@ public class PlayerStartScript : MonoBehaviour {
         LaserScript.count = 0;
     }
 
-    // Use this for initialization
-    void Start () {
-        DiedTime = 0;
-    }
-	
-	// Update is called once per frame
-	void FixedUpdate ()
+    void Start()
     {
-        if ((Player.count == 0) && (DiedTime == 0))
+        DiedTime = -1f;
+    }
+
+    void FixedUpdate()
+    {
+        if (Player.count == 0 && DiedTime < 0f)
         {
             DiedTime = Time.fixedTime;
         }
 
-        if (DiedTime != 0)
+        if (DiedTime >= 0f && Time.fixedTime >= DiedTime + RespawnTime)
         {
-            if (Time.fixedTime > DiedTime + RespawnTime)
-            {
-                GameObject newplayer = Instantiate(playerPrefab, transform.position, Quaternion.Euler(-90, 0, 0)) as GameObject;
-                DiedTime = 0;
-            }
+            Instantiate(playerPrefab, transform.position, Quaternion.Euler(-90, 0, 0));
+            DiedTime = -1f;
         }
     }
 }

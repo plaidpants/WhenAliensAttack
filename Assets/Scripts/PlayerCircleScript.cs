@@ -23,6 +23,7 @@ public class PlayerCircleScript : MonoBehaviour {
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        count++;
     }
 
     void OnTriggerEnter(Collider collider)
@@ -54,8 +55,6 @@ public class PlayerCircleScript : MonoBehaviour {
 
     void Start()
     {
-        count++;
-
         PlayerTracker.SetTrackingObject(gameObject);
 
         // start position where we are currently looking
