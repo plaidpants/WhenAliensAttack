@@ -23,11 +23,6 @@ public static class XRInputHelper
     private static bool prevRecenter;
     private static bool currRecenter;
 
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-    private static bool prevGrip;
-    private static bool currGrip;
-#endif
-
     private static bool currMoveForward;
     private static float currHorizontal;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -81,16 +76,10 @@ public static class XRInputHelper
         prevFire = currFire;
         prevPause = currPause;
         prevRecenter = currRecenter;
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-        prevGrip = currGrip;
-#endif
 
         currFire = false;
         currPause = false;
         currRecenter = false;
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-        currGrip = false;
-#endif
         currMoveForward = false;
         currHorizontal = 0f;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -141,12 +130,6 @@ public static class XRInputHelper
         {
             currRecenter = true;
         }
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-        if (hand.TryGetFeatureValue(UnityEngine.XR.CommonUsages.grip, out float gripValue) && gripValue > 0.5f)
-        {
-            currGrip = true;
-        }
-#endif
     }
 
     private static bool UseNonXRInput()
@@ -371,10 +354,6 @@ public static class XRInputHelper
 
     public static bool GetNextSceneKeyDown()
     {
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-        PollIfNeeded();
-        if (currGrip && !prevGrip) return true;
-#endif
 #if ENABLE_INPUT_SYSTEM
         Keyboard kb = Keyboard.current;
         return kb != null && kb.f1Key.wasPressedThisFrame;
