@@ -12,7 +12,7 @@ public class LaserScript : MonoBehaviour {
     {
         if (gameObject.name.Contains("LaserPlayer") && collider.gameObject.name.Contains("LaserAlien"))
         {
-            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            SoundHelper.PlayAt(deathSound, transform.position);
             Destroy(collider.gameObject);
             Destroy(gameObject);
             GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;

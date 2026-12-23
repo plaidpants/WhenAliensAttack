@@ -16,7 +16,7 @@ public class AlienController : MonoBehaviour {
     {
         if (!collider.gameObject.CompareTag("Untagged"))
         {
-            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            SoundHelper.PlayAt(deathSound, transform.position);
             Destroy(collider.gameObject);
 
             if (!collider.gameObject.CompareTag("Barrier"))

@@ -21,7 +21,7 @@ public class UFOController : MonoBehaviour {
     {
         if (!collider.gameObject.CompareTag("Untagged"))
         {
-            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            SoundHelper.PlayAt(deathSound, transform.position);
             Destroy(collider.gameObject);
             Destroy(gameObject);
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);

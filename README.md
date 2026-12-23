@@ -2,7 +2,7 @@
 
 [![IMAGE ALT TEXT](http://img.youtube.com/vi/JnGAwude06g/0.jpg)](http://www.youtube.com/watch?v=JnGAwude06g "When Aliens Attack!")
 
-This is a alien shooter type game for the oculus platform, originally designed for the Gear VR.
+This is an alien shooter VR game built with Unity and OpenXR for Meta Quest (originally created for Gear VR).
 
 ![screenshot](/../master/icon.png?raw=true) 
 
@@ -24,15 +24,11 @@ The game is purposely devoid of much user interface, no score, no lives, etc. I 
 
 ![screenshot](/../master/Screenshot1title.png?raw=true) 
 
-The game is made for the GearVR but the PC version also works well except for the cables getting tangled up when you spin around in your chair. I may port to other VR platforms if I get a chance. It doesn't really work well on a non-virtual reality system though.
+The game targets Meta Quest (Quest 2 / 3 / 3S / Pro) via OpenXR and also runs on PC / PCVR.
 
-Please let me know what you think.
-
-![screenshot](/../master/Screenshot0.png?raw=true) 
-
-![screenshot](/../master/Screenshot26playfield+circle+space.png?raw=true) 
-
-You can reset the view with the X button and move around a little bit with the B button. I also implement some rudimentary controls with the touch-pad on the side of the GearVR but it really doesn't seem to work that well but at least you can try the game out if you don't have a game-pad handy.
+### Controls
+* **Meta Quest Touch:** Left or Right **Thumbstick** to move, **Trigger** or **A / X** to fire & start, **B / Y** to move forward, **Thumbstick Click** to recenter view, **Menu** button to pause.
+* **Keyboard / Gamepad:** **A / D** or **Left / Right** to move, **Left Ctrl / Left Click** to fire, **W / S** to move camera, **P / Space** to pause, **F12** to recenter.
 
 The game makes use of creative commons licensed music from Clearside. Outer-space images and models were created with Blender, Space Engine and Spacescape. Moon terrain courtesy of Black Sun. Sound effects generated with Bfxr. Special thanks to Ben Tristem, Brice Fernandes & Michael Bridges for their Blender and Unity courses on Udemy. The Laser Defender class section from the Unity course was very useful in making this demo. The title was created using the free font Green Fuz from Larabie Fonts.
 

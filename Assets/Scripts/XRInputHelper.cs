@@ -23,9 +23,6 @@ public static class XRInputHelper
     private static bool prevRecenter;
     private static bool currRecenter;
 
-    private static bool prevGrip;
-    private static bool currGrip;
-
     private static bool currMoveForward;
     private static float currHorizontal;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -34,6 +31,7 @@ public static class XRInputHelper
 
     private static readonly List<XRNodeState> nodeStates = new List<XRNodeState>();
     private static readonly List<XRInputSubsystem> inputSubsystems = new List<XRInputSubsystem>();
+    private static readonly List<XRDisplaySubsystem> displaySubsystems = new List<XRDisplaySubsystem>();
     private static bool trackingOriginInitialized = false;
 
     public static void EnsureTrackingOriginInitialized()
@@ -53,6 +51,15 @@ public static class XRInputHelper
             subsystem.TryRecenter();
             trackingOriginInitialized = true;
         }
+
+        // Enable medium Fixed Foveated Rendering on Quest for extra GPU headroom
+        displaySubsystems.Clear();
+        SubsystemManager.GetSubsystems(displaySubsystems);
+        foreach (XRDisplaySubsystem display in displaySubsystems)
+        {
+            if (!display.running) continue;
+            display.foveatedRenderingLevel = 0.5f;
+        }
     }
 
     private static void PollIfNeeded()
@@ -63,12 +70,10 @@ public static class XRInputHelper
         prevFire = currFire;
         prevPause = currPause;
         prevRecenter = currRecenter;
-        prevGrip = currGrip;
 
         currFire = false;
         currPause = false;
         currRecenter = false;
-        currGrip = false;
         currMoveForward = false;
         currHorizontal = 0f;
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -118,10 +123,6 @@ public static class XRInputHelper
         if (hand.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxisClick, out bool stickClick) && stickClick)
         {
             currRecenter = true;
-        }
-        if (hand.TryGetFeatureValue(UnityEngine.XR.CommonUsages.grip, out float gripValue) && gripValue > 0.5f)
-        {
-            currGrip = true;
         }
     }
 
@@ -347,8 +348,6 @@ public static class XRInputHelper
 
     public static bool GetNextSceneKeyDown()
     {
-        PollIfNeeded();
-        if (currGrip && !prevGrip) return true;
 #if ENABLE_INPUT_SYSTEM
         Keyboard kb = Keyboard.current;
         return kb != null && kb.f1Key.wasPressedThisFrame;

@@ -31,7 +31,7 @@ public class Player : MonoBehaviour {
     {
         if (!collider.gameObject.CompareTag("Untagged"))
         {
-            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            SoundHelper.PlayAt(deathSound, transform.position);
             Destroy(collider.gameObject);
             Destroy(gameObject);
             Instantiate(explosionPrefab, transform.position, Quaternion.identity);
@@ -55,7 +55,7 @@ public class Player : MonoBehaviour {
         {
             GameObject laser = Instantiate(playerLaserPrefab, transform.position, Quaternion.identity);
             laser.GetComponent<Rigidbody>().velocity = new Vector3(0f, projectileSpeed, 0);
-            AudioSource.PlayClipAtPoint(projectileSound, laser.transform.position);
+            SoundHelper.PlayAt(projectileSound, laser.transform.position);
         }
     }
 

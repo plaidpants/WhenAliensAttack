@@ -8,7 +8,7 @@ public class BarrierScript : MonoBehaviour {
     
     void OnTriggerEnter(Collider collider)
     {
-        AudioSource.PlayClipAtPoint(destructionSound, transform.position);
+        SoundHelper.PlayAt(destructionSound, transform.position);
         if (!collider.gameObject.CompareTag("Alien"))
         {
             Destroy(collider.gameObject);

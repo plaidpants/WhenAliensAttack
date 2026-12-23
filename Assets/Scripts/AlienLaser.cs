@@ -10,7 +10,7 @@ public class AlienLaser : MonoBehaviour
     {
         if (collider.gameObject.name.Contains("Moon Terrain"))
         {
-            AudioSource.PlayClipAtPoint(deathSound, transform.position);
+            SoundHelper.PlayAt(deathSound, transform.position);
             Destroy(gameObject);
             GameObject explosion = Instantiate(explosionPrefab, transform.position, Quaternion.identity) as GameObject;
         }
